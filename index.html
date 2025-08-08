@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hava Durumu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(to right, #83a4d4, #b6fbff);
+        }
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+        }
+        .weather {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌤 Hava Durumu</h1>
+    <input type="text" id="city" placeholder="Şehir adı gir">
+    <button onclick="getWeather()">Göster</button>
+
+    <div id="result" class="weather"></div>
+
+    <script>
+        const API_KEY = "78cc89abb297624a366942ef7b516f67";
+
+        function normalizeTurkish(str) {
+            const map = { 'İ':'I','ı':'i','Ş':'S','ş':'s','Ğ':'G','ğ':'g','Ü':'U','ü':'u','Ö':'O','ö':'o','Ç':'C','ç':'c' };
+            return str.replace(/[İışŞğĞüÜöÖçÇ]/g, match => map[match]);
+        }
+
+        async function getWeather() {
+            let city = document.getElementById('city').value.trim();
+            if (!city) return alert("Lütfen şehir adı girin");
+
+            city = normalizeTurkish(city);
+
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&lang=tr&appid=${API_KEY}`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.cod !== 200) {
+                    document.getElementById('result').innerHTML = `<p>❌ Hata: ${data.message}</p>`;
+                    return;
+                }
+
+                document.getElementById('result').innerHTML = `
+                    <h2>${data.name}, ${data.sys.country}</h2>
+                    <p>🌡 Sıcaklık: ${data.main.temp}°C</p>
+                    <p>💧 Nem: ${data.main.humidity}%</p>
+                    <p>💨 Rüzgar: ${data.wind.speed} m/s</p>
+                    <p>🌥 Durum: ${data.weather[0].description}</p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<p>❌ Bağlantı hatası</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
